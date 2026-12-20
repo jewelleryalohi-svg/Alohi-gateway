@@ -28,7 +28,7 @@ export default async function handler(req, res) {
       body: JSON.stringify({
         model: "claude-haiku-5-5",
         max_tokens: 1000,
-        system: "You are a routine-task agent for Pratham. Reply concisely.",
+        system: "You are a routine-task agent for Alohi, a jewellery brand. Reply concisely.",
         messages: [{ role: "user", content: task }]
       })
     });
