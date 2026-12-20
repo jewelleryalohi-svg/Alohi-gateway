@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alohi Haiku Gateway</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 640px;
+      margin: 24px auto;
+      padding: 0 16px;
+      background: #f7f7f8;
+      color: #111;
+    }
+    h1 { font-size: 22px; }
+    input, textarea, button {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      box-sizing: border-box;
+      font-size: 15px;
+    }
+    textarea { height: 110px; }
+    button {
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    pre {
+      background: #111;
+      color: #0f0;
+      padding: 12px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 60px;
+    }
+    label { font-size: 13px; color: #444; }
+  </style>
+</head>
+<body>
+  <h1>Alohi Haiku Gateway</h1>
+  <p>Send a task to <code>POST /api/haiku</code></p>
+
+  <label>Gateway secret</label>
+  <input id="secret" type="password" placeholder="Enter GATEWAY_SECRET" />
+
+  <label>Task</label>
+  <textarea id="task" placeholder="Write your task here..."></textarea>
+
+  <button onclick="sendTask()">Send</button>
+
+  <pre id="out">Ready.</pre>
+
+  <script>
+    async function sendTask() {
+      const out = document.getElementById("out");
+      out.textContent = "Sending...";
+
+      const secret = document.getElementById("secret").value;
+      const task = document.getElementById("task").value;
+
+      if (!secret) {
+        out.textContent = "Error: enter the gateway secret first.";
+        return;
+      }
+      if (!task) {
+        out.textContent = "Error: enter a task.";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/haiku", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-gateway-secret": secret
+          },
+          body: JSON.stringify({ task })
+        });
+
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        out.textContent = "Request failed: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
